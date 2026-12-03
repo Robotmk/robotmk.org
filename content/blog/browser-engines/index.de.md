@@ -1,5 +1,5 @@
 ---
-draft: true
+draft: false
 title: "Chromium, Firefox, WebKit: die Browser der Library"
 # --- Italic subheading
 lead: "Die wichtigsten Fragen zu den Browsern von Playwright"

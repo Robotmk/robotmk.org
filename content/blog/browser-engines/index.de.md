@@ -29,6 +29,7 @@ pager: false
 # --- must be in the leaf bundle folder or static
 thumbnail: "img/title.jpg"
 translationKey: "browser-engines"
+vgwort: https://vg04.met.vgwort.de/na/9fcc157a0e99427fb7223c28e9b40785
 ---
 
 Wer zum ersten Mal die Browser Library installiert und nutzt, wundert sich vielleicht, warum die Installation relativ lange dauert.

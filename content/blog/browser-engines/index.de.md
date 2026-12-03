@@ -2,7 +2,7 @@
 draft: true
 title: "Chromium, Firefox, WebKit: Welche Browser stecken in der Browser Library?"
 # --- Italic subheading
-lead: "Die wichtigsten Fragen zu den Browsern von Playwright – und warum Dein installiertes Chrome nicht automatisch dabei ist"
+lead: "Warum die Frage nach dem Browser eigentlich drei Fragen sind – und weshalb Dein installiertes Chrome nicht automatisch dazugehört"
 # -- giscus id to match comments
 commentid: browser-engines
 # -- predefined URL
@@ -31,39 +31,50 @@ pager: false
 translationKey: "browser-engines"
 ---
 
-Wer zum ersten Mal `rfbrowser init` aufruft, wundert sich meistens über zwei Dinge: Es dauert lange, und es werden gleich **drei Browser** heruntergeladen. *Ich habe doch längst Chrome installiert – wozu das Ganze?*
+Zwei Fragen höre ich in Workshops zur Browser Library mit großer Regelmäßigkeit.
 
-Genau diese Frage höre ich in Workshops immer wieder, meist gefolgt von: *"Und kann ich damit auch Safari testen?"*
+Die erste kommt beim Setup: *"Warum lädt `rfbrowser init` drei Browser herunter? Ich habe doch längst Chrome installiert."*  
+Die zweite etwas später: *"Kann ich damit auch Safari testen?"*
 
-In diesem Artikel beantworte ich die Fragen, die Du Dir wahrscheinlich stellst, wenn Du mit der Browser Library anfängst.
+Beide Fragen klingen unterschiedlich, haben aber dieselbe Ursache: Wir denken bei "Browser" an ein **Programm**, das auf dem Rechner installiert ist. Playwright, das unter der Browser Library arbeitet, denkt an etwas ganz anderes.
+
+Wer diesen Unterschied einmal verstanden hat, kann die meisten Fragen rund um die Browser der Library selbst beantworten.
 
 <!--more-->
 
-## Warum bringt die Browser Library eigene Browser mit?
+## Der Browser ist eine Abhängigkeit, kein Programm
 
 Die [Browser Library](https://robotframework-browser.org) steuert den Browser nicht selbst, sondern über [Playwright](https://playwright.dev). (Wie diese Architektur aussieht, habe ich im Artikel [Browser Batteries]({{< ref "/browser-batteries/" >}}) beschrieben.)
 
-Playwright wiederum spricht mit dem Browser über ein **Automatisierungsprotokoll**. Damit das zuverlässig funktioniert, liefert Playwright zu jeder Version genau die Browser-Builds mit, gegen die diese Version getestet wurde.
+Playwright spricht mit dem Browser über ein **Automatisierungsprotokoll**, und das muss exakt zur Browser-Version passen.
 
-> **Info:** Ein Automatisierungsprotokoll ist die "Fernsteuerungs-Schnittstelle" eines Browsers. Chromium bringt mit dem *Chrome DevTools Protocol* (CDP) von Haus aus eine mit. Für Firefox und WebKit hat Playwright eigene Erweiterungen entwickelt – und genau deshalb funktionieren dort nur die gepatchten Builds.
+> **Info:** Ein Automatisierungsprotokoll ist die "Fernsteuerungs-Schnittstelle" eines Browsers. Chromium bringt mit dem *Chrome DevTools Protocol* (CDP) von Haus aus eine mit. Für Firefox und WebKit hat Playwright eigene Erweiterungen entwickelt, die nur in eigens gepatchten Builds funktionieren.
 
-Die Konsequenz: Der Browser ist bei der Browser Library **kein Systembestandteil, sondern eine Abhängigkeit** – so wie ein Python-Paket. Er wird mit einer bestimmten Version installiert, unabhängig davon, was sonst auf dem Rechner liegt.
+Playwright löst das radikal: Jede Playwright-Version bringt **genau die Browser-Builds mit, gegen die sie getestet wurde**. Der Browser wird damit zu einer Abhängigkeit, so wie ein Python-Paket – mit fester Version und unabhängig davon, was sonst auf dem Rechner installiert ist.
 
-## Drei Engines, nicht drei Browser
+Damit zerfällt die scheinbar einfache Frage "Welcher Browser?" in **drei Fragen**, die man sauber auseinanderhalten sollte:
 
-Das Keyword `New Browser` kennt im Argument `browser` genau drei Werte:
+1. **Welche Engine?** – Chromium, Firefox oder WebKit
+2. **Welcher Build?** – Playwrights eigener oder der installierte
+3. **Welche Version?** – und wer darüber entscheidet
 
-| Wert       | Engine         | steht stellvertretend für       |
-| ---------- | -------------- | ------------------------------- |
-| `chromium` | Blink          | Chrome, Edge, Opera, Brave, ... |
-| `firefox`  | Gecko          | Firefox                         |
-| `webkit`   | WebKit         | Safari                          |
+Fast jede Verwirrung, die mir begegnet, entsteht dadurch, dass diese drei Ebenen vermischt werden.
 
-Der Default ist `chromium`.
+## Frage 1: Welche Engine?
 
-Wichtig ist das Wort **Engine**: Playwright testet nicht "den Chrome" oder "den Safari", sondern die Rendering-Engine dahinter. Für die meisten Fragen ("Wird der Button angezeigt? Funktioniert das Formular?") ist das genau die richtige Ebene.
+Das Keyword `New Browser` kennt im Argument `browser` genau drei Werte. Der Default ist `chromium`.
 
-Ein Test, der alle drei Engines nacheinander durchläuft, ist entsprechend kurz:
+| Wert       | Engine | steht stellvertretend für       |
+| ---------- | ------ | ------------------------------- |
+| `chromium` | Blink  | Chrome, Edge, Opera, Brave, ... |
+| `firefox`  | Gecko  | Firefox                         |
+| `webkit`   | WebKit | Safari                          |
+
+> **Info:** Die Engine ist der Teil des Browsers, der HTML, CSS und JavaScript tatsächlich verarbeitet. Chrome, Edge und Opera sehen unterschiedlich aus, rendern Webseiten aber alle mit Blink, der Engine des Chromium-Projekts.
+
+Playwright testet also nicht "den Chrome" oder "den Safari", sondern die Engine dahinter. Für die Fragen, die uns in Tests meistens interessieren – *Wird der Button angezeigt? Funktioniert das Formular?* – ist das genau die richtige Ebene.
+
+Ein Test über alle drei Engines bleibt entsprechend kurz:
 
 ```robot
 *** Settings ***
@@ -79,126 +90,21 @@ Startseite In Allen Engines
     END
 ```
 
-## Ist "chromium" dasselbe wie mein Chrome?
+### Die Safari-Frage
 
-Fast – aber eben nur fast.
+Auf dieser Ebene erledigt sich auch die Safari-Frage: `webkit` startet einen von Playwright gebauten Browser aus dem aktuellen WebKit-Quellcode. Das ist die Engine von Safari, **aber nicht Safari selbst**. Den regulären Safari kann Playwright nicht steuern.
 
-Seit Playwright 1.57 ist hinter `chromium` streng genommen gar kein Chromium mehr, sondern ein **Chrome for Testing**-Build. Das ist eine offizielle Google-Variante von Chrome, die speziell für automatisierte Tests gedacht ist: ohne Auto-Update, ohne Google-Konto-Integration, mit fester Versionsnummer.
+Das bringt einen unerwarteten Vorteil mit sich: WebKit läuft auch unter **Windows und Linux**. Du kannst also auf einem Windows-Host Darstellungsprobleme finden, die Safari-Nutzer hätten – ganz ohne Mac.
 
-Dein installiertes Google Chrome dagegen aktualisiert sich selbst, unterliegt ggf. Gruppenrichtlinien Deines Unternehmens und hat einen eigenen Release-Zyklus.
+<!-- BILD: img/webkit-windows.png — Playwright-WebKit-Fenster (headless=False) mit robotmk.org auf einem Windows-Desktop. Title: "WebKit unter Windows: die Safari-Engine, aber nicht Safari" -->
 
-> **Info:** Chromium ist das Open-Source-Projekt, auf dem Chrome, Edge, Opera und viele andere aufbauen. "Chrome for Testing" ist ein Chrome-Build von Google, der sich für Automatisierung eignet, weil er sich nicht selbst aktualisiert.
+Zwei Einschränkungen gibt es allerdings: Am nächsten an Safari ist WebKit laut Playwright-Doku **auf macOS**, weil einzelne Features vom Betriebssystem abhängen. Und der WebKit-Build ist oft *neuer* als der Safari, den Deine Nutzer gerade verwenden.
 
-### Und was ist mit "headless"?
+Für Firefox gilt dasselbe in abgeschwächter Form: Playwright verwendet einen **gepatchten Firefox-Build**, Rendering und JavaScript-Engine entsprechen aber dem regulären Firefox gleicher Version.
 
-`New Browser` startet standardmäßig mit `headless=True`, also ohne sichtbares Fenster. In diesem Fall verwendet Playwright gar nicht den vollen Browser, sondern die **`chromium-headless-shell`** – eine abgespeckte Variante ohne Benutzeroberfläche, die schneller startet und weniger Ressourcen braucht.
+### Mobil heißt: emuliert
 
-Das erklärt übrigens, warum `rfbrowser init` nicht nur drei, sondern eigentlich vier Browser-Pakete herunterlädt.
-
-In seltenen Fällen verhält sich die Headless Shell anders als der "echte" Browser. Wenn Du so einen Fall hast, kannst Du mit `channel=chromium` den vollen Browser im Headless-Modus erzwingen.
-
-## Kann ich mein installiertes Chrome oder Edge verwenden?
-
-Ja – dafür gibt es das Argument `channel`:
-
-```robot
-*** Test Cases ***
-Mit Microsoft Edge
-    New Browser    chromium    channel=msedge    headless=False
-    New Page    https://robotmk.org
-```
-
-Mögliche Werte sind u. a. `chrome`, `chrome-beta`, `msedge`, `msedge-beta` und `msedge-dev`. Playwright sucht den Browser dann am Standard-Installationsort des Betriebssystems.
-
-Zwei Dinge solltest Du dabei wissen:
-
-- `channel` funktioniert **nur zusammen mit `chromium`**. Ein `firefox` mit `channel` lässt die Library mit einem Fehler abbrechen.
-- Der Browser gehört dann nicht mehr Dir allein: Updates, Unternehmensrichtlinien und Erweiterungen des Systems wirken mit. Das kann gewollt sein ("Funktioniert unsere Anwendung im Edge, den die Mitarbeitenden wirklich benutzen?") – oder eine Quelle schwer reproduzierbarer Fehler.
-
-Wenn Du ausschließlich mit `channel` arbeitest, kannst Du Dir den Download der Playwright-Browser übrigens sparen: `rfbrowser init --skip-browsers`.
-
-## Ist das der Firefox, den ich kenne?
-
-Nein. Playwright verwendet einen **gepatchten Firefox-Build**. Ein regulär installierter Firefox lässt sich nicht verwenden, weil die nötigen Erweiterungen am Automatisierungsprotokoll fehlen.
-
-Für Deine Tests spielt das in der Praxis kaum eine Rolle: Rendering und JavaScript-Engine sind dieselben wie im regulären Firefox gleicher Version.
-
-## Und kann ich damit Safari testen?
-
-Das ist die Frage, die am häufigsten kommt – und die Antwort ist ein **"jein"**.
-
-Der Wert `webkit` startet einen von Playwright gebauten Browser auf Basis des aktuellen WebKit-Quellcodes. Das ist dieselbe Engine, die auch in Safari steckt. **Safari selbst ist es aber nicht**, und den regulären Safari kann Playwright nicht steuern.
-
-Das hat ein paar Konsequenzen:
-
-- WebKit läuft auch unter **Windows und Linux**. Du kannst also auf einem Windows-Host Probleme finden, die Safari-Nutzer hätten – ohne einen Mac.
-- Am nächsten an Safari bist Du laut Playwright-Doku aber **auf macOS**, weil einzelne Features vom Betriebssystem abhängen.
-- Der WebKit-Build ist oft *neuer* als der Safari, den Deine Nutzer gerade verwenden.
-
-➡️ Für "Rendert unsere Seite in der Safari-Engine korrekt?" ist `webkit` gut geeignet. Für "Funktioniert unsere Seite im Safari auf dem iPhone von Frau Müller?" nicht.
-
-## Welche Browser-Version habe ich eigentlich?
-
-Jede Playwright-Version legt exakt fest, welche Browser-Builds dazu gehören. Die Browser Library wiederum ist an eine Playwright-Version gekoppelt.
-
-Stand Dezember 2026 sieht das so aus:
-
-- **Browser Library 21.1.0** wurde mit **Playwright 1.65.1** getestet.
-- Playwright 1.65.1 bringt **Chromium 159**, **Firefox 159** und **WebKit 27.2** mit.
-
-Daraus folgt: **Die Browser-Version wählst Du über die Version der Browser Library.** Ein neuerer Chrome kommt nicht durch ein Browser-Update, sondern durch ein Library-Update (und ein erneutes `rfbrowser init`).
-
-Das klingt zunächst unflexibel. In der Praxis ist es aber genau das, was man im Monitoring haben will: Ein Test, der heute grün ist, wird morgen nicht rot, nur weil sich nachts der Browser aktualisiert hat.
-
-## Wo liegen die Browser?
-
-Nicht dort, wo Du sie vielleicht suchst. Die Browser Library setzt die Umgebungsvariable `PLAYWRIGHT_BROWSERS_PATH` so, dass die Browser **innerhalb des Library-Pakets** landen, typischerweise unter:
-
-```
-<site-packages>/Browser/wrapper/node_modules/playwright-core/.local-browsers
-```
-
-Das gilt sowohl für `rfbrowser init` als auch für `rfbrowser install` aus dem Batteries-Paket.
-
-Der Vorteil: Jede Python-Umgebung hat ihre eigenen Browser in genau der passenden Version. Zwei Projekte mit unterschiedlichen Library-Versionen kommen sich nicht in die Quere.
-
-Der Nachteil: Jede Umgebung bringt eben auch ihre eigenen paar hundert Megabyte mit.
-
-## Brauche ich alle drei?
-
-In den allermeisten Fällen: **nein.**
-
-Für funktionale Tests einer Webanwendung reicht fast immer eine Engine – und das ist dann in der Regel `chromium`, weil der Großteil der Anwender in einem Chromium-basierten Browser unterwegs ist.
-
-Installieren kannst Du gezielt:
-
-```bash
-rfbrowser init chromium
-```
-
-bzw. mit Browser Batteries:
-
-```bash
-rfbrowser install chromium
-```
-
-Bei **Robotmk** würde ich das sogar zur Regel machen. Jede Engine, die Du nicht brauchst, wird sonst auf jedem überwachten Host und bei jedem Neubau des Environments mitgeladen. In der `conda.yaml` gehört deshalb immer ein konkreter Browser hinter den Befehl.
-
-## Was ist mit Linux und fehlenden Bibliotheken?
-
-Unter Linux brauchen die Browser eine ganze Reihe von Systembibliotheken (Fonts, Grafik, Audio). Fehlen diese, startet der Browser schlicht nicht.
-
-Playwright kann die Abhängigkeiten über den Paketmanager der Distribution nachinstallieren:
-
-```bash
-rfbrowser init --with-deps chromium
-```
-
-Dafür sind Root-Rechte nötig. Auf Produktionssystemen wirst Du das deshalb eher einmalig über Dein Konfigurationsmanagement erledigen als bei jeder Installation.
-
-## Und mobile Browser?
-
-Die Browser Library kann mobile Geräte **emulieren**:
+Auch mobile Geräte sind eine Frage der Engine, nicht des Geräts. Die Browser Library kann sie **emulieren**:
 
 ```robot
 *** Test Cases ***
@@ -209,18 +115,112 @@ Als iPhone
     New Page    https://robotmk.org
 ```
 
-`Get Device` liefert Bildschirmgröße, User-Agent, Pixeldichte und Touch-Unterstützung des Geräts; `New Context` übernimmt diese Werte.
+`Get Device` liefert Bildschirmgröße, User-Agent, Pixeldichte und Touch-Unterstützung; `New Context` übernimmt diese Werte. Darunter läuft aber weiterhin der Desktop-Browser. Für responsives Layout reicht das völlig – einen Browser auf einem echten Smartphone ersetzt es nicht.
 
-Dabei läuft aber weiterhin der Desktop-Browser – nur mit anderen Rahmenbedingungen. Für responsives Layout und mobile Navigation ist das sehr brauchbar. Einen echten Browser auf einem echten Smartphone ersetzt es nicht.
+<!-- BILD: img/device-emulation.png — robotmk.org im emulierten iPhone-Viewport (headless=False), ggf. nebeneinander mit der Desktop-Ansicht. Title: "Gleiche Engine, anderes Gerät: Emulation per Get Device" -->
+
+## Frage 2: Welcher Build?
+
+Bei Firefox und WebKit gibt es genau einen Build: den von Playwright. Bei `chromium` dagegen stecken hinter demselben Wert **drei verschiedene Builds** – und welcher davon startet, entscheiden zwei unscheinbare Argumente:
+
+```mermaid
+flowchart TD
+    NB["New Browser    chromium"] --> CH{"channel gesetzt?"}
+    CH -- "nein" --> HL{"headless?"}
+    HL -- "True (Default)" --> SHELL["chromium-headless-shell<br/>(von Playwright)"]
+    HL -- "False" --> CFT["Chrome for Testing<br/>(von Playwright)"]
+    CH -- "chrome / msedge" --> SYS["installiertes Chrome / Edge<br/>(vom System)"]
+```
+
+### Chrome for Testing
+
+Seit Playwright 1.57 steckt hinter `chromium` streng genommen gar kein Chromium mehr, sondern ein **Chrome for Testing**-Build: eine offizielle Chrome-Variante von Google, gedacht für Automatisierung. Sie aktualisiert sich nicht selbst, kennt kein Google-Konto und hat eine feste Versionsnummer.
+
+<!-- BILD: img/chrome-for-testing.png — Chrome-for-Testing-Fenster mit der Infoleiste "Chrome for Testing ... is only for automated testing" bzw. chrome://version. Title: "Kein gewöhnliches Chrome: der Build, den Playwright mitbringt" -->
+
+### Die Headless Shell – Dein eigentlicher Testbrowser
+
+Hier liegt ein Punkt, den viele übersehen: `New Browser` startet standardmäßig mit `headless=True`. In diesem Fall verwendet Playwright gar nicht den vollen Browser, sondern die **`chromium-headless-shell`** – eine abgespeckte Variante ohne Oberfläche, die schneller startet und weniger Ressourcen braucht.
+
+Das heißt: **Die meisten Testläufe sehen nie einen "richtigen" Chrome.** Lokal mit `headless=False` debuggst Du in Chrome for Testing, im Pipeline- oder Monitoring-Betrieb läuft die Headless Shell.
+
+In aller Regel ist das kein Problem. Verhält sich ein Test headless aber anders als mit Fenster, ist das der erste Verdächtige. Mit `channel=chromium` erzwingst Du dann den vollen Browser im Headless-Modus.
+
+Nebenbei relativiert das die Frage vom Anfang: `rfbrowser init` lädt nicht drei, sondern eigentlich **vier** Browser-Pakete herunter.
+
+### Der installierte Browser per `channel`
+
+Mit `channel` verlässt Du Playwrights Welt und verwendest den Browser des Systems:
+
+```robot
+*** Test Cases ***
+Mit Microsoft Edge
+    New Browser    chromium    channel=msedge
+    New Page    https://robotmk.org
+```
+
+Mögliche Werte sind u. a. `chrome`, `chrome-beta`, `msedge`, `msedge-beta` und `msedge-dev`. `channel` funktioniert **nur zusammen mit `chromium`**, mit `firefox` oder `webkit` bricht die Library mit einem Fehler ab.
+
+Damit gehört der Browser aber nicht mehr Dir allein: Auto-Updates, Gruppenrichtlinien und Erweiterungen des Systems wirken mit. Was das bedeutet, hängt davon ab, was Du eigentlich wissen willst – dazu gleich mehr.
+
+## Frage 3: Welche Version – und wer entscheidet sie?
+
+Die Browser-Version ist bei Playwright kein eigener Parameter. Sie ergibt sich aus einer Kette:
+
+```mermaid
+flowchart LR
+    BL["Browser Library 21.1.0"] --> PW["Playwright 1.65.1"]
+    PW --> CR["Chromium 159"]
+    PW --> FF["Firefox 159"]
+    PW --> WK["WebKit 27.2"]
+```
+
+(Stand Dezember 2026.)
+
+Daraus folgt: **Die Browser-Version wählst Du über die Version der Browser Library.** Ein neuerer Chrome kommt nicht durch ein Browser-Update, sondern durch ein Library-Update und ein erneutes `rfbrowser init`.
+
+Konsequenterweise liegen die Browser auch nicht in einem globalen Verzeichnis, sondern **im Library-Paket selbst**. Die Browser Library setzt `PLAYWRIGHT_BROWSERS_PATH` so, dass die Binaries hier landen:
+
+```
+<site-packages>/Browser/wrapper/node_modules/playwright-core/.local-browsers
+```
+
+<!-- BILD: img/local-browsers.png — Explorer/Finder-Ansicht des Ordners .local-browsers mit den Unterordnern chromium-*, chromium_headless_shell-*, firefox-*, webkit-*. Title: "Vier Browser im Library-Paket" -->
+
+Das gilt für `rfbrowser init` ebenso wie für `rfbrowser install` aus dem Batteries-Paket. Jede Python-Umgebung hat damit ihre eigenen Browser in genau der passenden Version. Der Preis: ein paar hundert Megabyte pro Umgebung.
+
+## Was das für das Monitoring bedeutet
+
+An dieser Stelle laufen die drei Fragen zusammen – und es wird klar, warum Playwrights Ansatz für Robotmk so gut passt.
+
+Im **Monitoring** muss ein roter Check eine klare Aussage haben: *Die Anwendung hat ein Problem.* Nicht: *Der Browser hat sich heute Nacht aktualisiert.*
+
+Genau das liefert die Kette aus Frage 3. Bei Robotmk baut [RCC]({{< ref "/rcc-ultimate-tool/" >}}) das Environment aus der `conda.yaml`, und `rfbrowser init` legt die Browser in genau dieses Environment. **Die Version der Browser Library in der `conda.yaml` legt damit auch die Browser-Version fest** – auf jedem Host gleich, bis Du sie bewusst änderst.
+
+Daraus ergeben sich drei praktische Regeln:
+
+- **Nur die Engine installieren, die Du brauchst.** `rfbrowser init chromium` statt `rfbrowser init` spart auf jedem überwachten Host und bei jedem Neubau des Environments drei unnötige Downloads.
+- **`chromium` als Default.** Der Großteil der Anwender ist mit einem Chromium-basierten Browser unterwegs; für funktionales Monitoring reicht eine Engine fast immer.
+- **Unter Linux an die Systembibliotheken denken.** Fehlen Fonts oder Grafikbibliotheken, startet der Browser schlicht nicht. `rfbrowser init --with-deps chromium` installiert sie nach, braucht dafür aber Root-Rechte – auf Produktionssystemen also eher ein Fall fürs Konfigurationsmanagement.
+
+### Die bewusste Ausnahme: `channel`
+
+Es gibt eine Situation, in der Du die Reproduzierbarkeit absichtlich aufgibst: wenn die eigentliche Frage lautet *"Funktioniert unsere Anwendung in dem Edge, den unsere Mitarbeitenden wirklich benutzen?"*
+
+Dann ist `channel=msedge` genau richtig – und ein roter Check nach einem Edge-Update ist kein Fehlalarm, sondern eine **Frühwarnung**: Das nächste Ticket der Anwender wäre ohnehin gekommen.
+
+Wichtig ist nur, dass Du diese Entscheidung bewusst triffst und weißt, welche der beiden Fragen ein Check beantwortet.
 
 ## Fazit
 
-Die Browser der Browser Library sind auf den ersten Blick etwas verwirrend: Sie heißen wie bekannte Browser, sind es aber nicht ganz. Auf den zweiten Blick steckt dahinter eine sehr bewusste Entscheidung von Playwright: **Reproduzierbarkeit vor Realismus.**
+Die Browser der Browser Library wirken auf den ersten Blick verwirrend: Sie tragen die Namen bekannter Browser, sind es aber nicht ganz. Dahinter steht eine klare Entscheidung von Playwright: **Reproduzierbarkeit vor Realismus.**
 
-Für die meisten Fälle reicht dabei eine einfache Faustregel:
+Wer die drei Fragen auseinanderhält, hat das Thema im Griff:
 
-- **`chromium`** als Standard – das deckt den Großteil der realen Nutzer ab.
-- **`channel=chrome`** oder **`channel=msedge`**, wenn Du gezielt den Browser prüfen willst, den Deine Anwender tatsächlich verwenden.
-- **`firefox`** und **`webkit`**, wenn Engine-spezifische Probleme eine echte Rolle spielen.
+| Frage         | Stellschraube                 | Default                   |
+| ------------- | ----------------------------- | ------------------------- |
+| Welche Engine? | `browser=`                   | `chromium`                |
+| Welcher Build? | `headless=`, `channel=`      | `chromium-headless-shell` |
+| Welche Version? | Version der Browser Library | –                         |
 
-Mich würde interessieren: Testest Du in Deinen Projekten gegen mehrere Engines – oder hat sich `chromium` bei Dir als einziger Browser durchgesetzt? Schreib es gern in die Kommentare.
+Mich würde interessieren: Testest bzw. überwachst Du gegen mehrere Engines – oder hat sich `chromium` bei Dir als einziger Browser durchgesetzt? Und hast Du `channel` schon bewusst als Frühwarnsystem eingesetzt? Schreib es gern in die Kommentare.

@@ -88,6 +88,8 @@ Bei Robotmk baut [RCC]({{< ref "/rcc-ultimate-tool/" >}}) die Laufzeitumgebung s
 NodeJS wird dort nicht systemweit installiert, sondern ist Bestandteil des Environments, das in `conda.yaml` beschrieben wird:
 
 ```yaml
+channels:
+- conda-forge
 dependencies:
   - python=3.12
   - pip=23.2.1
@@ -117,6 +119,8 @@ rfbrowser install chromium
 Für den **Robotmk-Weg** wandert das Extra in die `conda.yaml`:
 
 ```yaml
+channels:
+- conda-forge
 dependencies:
   - python=3.12
   - pip=23.2.1

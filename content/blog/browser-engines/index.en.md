@@ -1,6 +1,6 @@
 ---
 draft: false
-title: "Chromium, Firefox, WebKit: the Browsers of the Library"
+title: "Chromium, Firefox, WebKit: the engines behind the Browser Library"
 # --- Italic subheading
 lead: "The key questions about Playwright's browsers"
 # -- giscus id to match comments
@@ -27,7 +27,7 @@ pager: false
 #menu: main
 #weight: 10
 # --- must be in the leaf bundle folder or static
-# thumbnail: "img/title.jpg"
+thumbnail: "img/title.jpg"
 translationKey: "browser-engines"
 ---
 
@@ -137,7 +137,7 @@ That's already very useful for responsive layouts and mobile navigation; it does
 ## Question 2: Which build?
 
 For Firefox and WebKit, there is exactly one build: Playwright's.  
-For `chromium`, however, the same value hides **three different builds** – and which one starts is decided by two inconspicuous arguments:
+For `chromium`, however, the same value hides **three different builds** – and which one starts is decided by **two arguments**:
 
 ```mermaid
 flowchart TD

@@ -1,8 +1,8 @@
 ---
 draft: false
-title: "Chromium, Firefox, WebKit: die Browser der Library"
+title: "Chromium, Firefox, WebKit: die Engines hinter der Browser Library"
 # --- Italic subheading
-lead: "Die wichtigsten Fragen zu den Browsern von Playwright"
+lead: "Die häufigsten Fragen zu den Browsern von Playwright"
 # -- giscus id to match comments
 commentid: browser-engines
 # -- predefined URL
@@ -27,7 +27,7 @@ pager: false
 #menu: main
 #weight: 10
 # --- must be in the leaf bundle folder or static
-# thumbnail: "img/title.jpg"
+thumbnail: "img/title.jpg"
 translationKey: "browser-engines"
 ---
 
@@ -136,7 +136,7 @@ Für responsives Layout und mobile Navigation ist das schon sehr brauchbar; eine
 ## Frage 2: Welcher Build?
 
 Bei Firefox und WebKit gibt es genau einen Build: den von Playwright.  
-Bei `chromium` dagegen stecken hinter demselben Wert **drei verschiedene Builds** – und welcher davon startet, entscheiden zwei unscheinbare Argumente:
+Bei `chromium` dagegen stecken hinter demselben Wert **drei verschiedene Builds** – und welcher davon startet, entscheiden **zwei Argumente**:
 
 ```mermaid
 flowchart TD

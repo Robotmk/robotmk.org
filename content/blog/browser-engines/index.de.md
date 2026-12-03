@@ -32,7 +32,7 @@ translationKey: "browser-engines"
 ---
 
 Wer zum ersten Mal die Browser Library installiert und nutzt, wundert sich vielleicht über zwei Dinge:  
-die Installation dauert relativ lange, und es werden gleich **drei Browser** heruntergeladen.
+Die Installation dauert relativ lange, und es werden gleich **drei Browser** heruntergeladen.
 
 In meinen Workshops werden dazu immer wieder die gleichen Fragen gestellt: *"Ich habe doch längst Chrome installiert – wozu das Ganze?"* und etwas später: *"Kann ich damit auch Safari testen?"*
 
@@ -49,14 +49,14 @@ Dafür verantwortlich ist das Tool [Playwright](https://playwright.dev), das man
 (Wie diese Architektur aussieht, habe ich näher im Artikel [Browser Batteries]({{< ref "/browser-batteries/" >}}) beschrieben.)
 
 Playwright wiederum spricht mit dem Browser über ein **Automatisierungsprotokoll**, und das muss exakt zur Browser-Version passen.  
-Damit das zuverlässig funktioniert, liefert Playwright zu jeder Version genau die Browser-Versionen ("Builds") mit, gegen die diese Version getestet wurde.
+Damit das zuverlässig funktioniert, liefert jede Playwright-Version genau die Browser-Versionen ("Builds") mit, gegen die sie getestet wurde.
 
-> **Info:** Ein Automatisierungsprotokoll ist die "Fernsteuerungs-Schnittstelle" eines Browsers. Chromium bringt mit dem *Chrome DevTools Protocol* (CDP) von Haus aus eine mit. Für Firefox und WebKit hat Playwright eigene Erweiterungen entwickelt – und genau deshalb funktionieren dort nur die gepatchten Builds der Browser.
+> **Info:** Ein Automatisierungsprotokoll ist die "Fernsteuerungs-Schnittstelle" eines Browsers. Bei Chromium ist mit dem *Chrome DevTools Protocol* (CDP) von Haus aus eine eingebaut. Für Firefox und WebKit hat Playwright eigene Erweiterungen entwickelt – und genau deshalb funktionieren dort nur die gepatchten Builds der Browser.
 
 **Die Konsequenz** daraus ist: Der Browser ist bei der Browser Library **kein Systembestandteil, sondern eine Abhängigkeit** – so wie ein Python-Paket.  
-Er wird mit einer ganz bestimmten Version installiert, unabhängig davon, was sonst auf dem Host schon installiert ist.
+Er wird mit einer ganz bestimmten Version installiert, unabhängig davon, was sonst auf dem Host schon vorhanden ist.
 
-Damit teilt sich die scheinbar einfache Frage "*Welcher Browser*?" in **drei Fragen** auf, die man sauber auseinanderhalten sollte:
+Damit teilt sich die scheinbar einfache Frage "*Welcher Browser?*" in **drei Fragen** auf, die man sauber auseinanderhalten sollte:
 
 1. **Welche Engine?** – Chromium, Firefox oder WebKit
 2. **Welcher Build?** – Playwrights eigener oder der installierte
@@ -75,7 +75,7 @@ Das Keyword `New Browser` kennt im Argument `browser` genau drei Werte:
 > **Info:** Die Engine ist der Teil des Browsers, der HTML, CSS und JavaScript tatsächlich verarbeitet. Chrome, Edge und Opera sehen unterschiedlich aus, rendern Webseiten aber alle mit Blink, der Engine des Chromium-Projekts.
 
 Mit diesen drei Engines sind **85–90 % der realen Nutzer** abgedeckt.  
-Playwright testet also nicht "den Chrome" oder "den Safari", sondern die Engine dahinter.
+Playwright testet dabei nicht "den Chrome" oder "den Safari", sondern die Engine dahinter.
 
 Ein Test, der alle drei Browser-Engines nacheinander durchläuft, ist entsprechend kurz:
 
@@ -112,15 +112,15 @@ WebKit ist dieselbe Engine, die auch in Safari steckt.
 
 Die **Konsequenzen**:
 
-- WebKit läuft auch unter **Windows und Linux**. Du kannst also auf einem Windows-Host Probleme finden, die Safari-Nutzer hätten, ohne einen Mac.
+- WebKit läuft auch unter **Windows und Linux**. Du kannst also auf einem Windows-Host Probleme finden, die Safari-Nutzer hätten – ganz ohne Mac.
 - Am nächsten an Safari bist Du laut Playwright-Doku aber **auf macOS**, weil einzelne Features vom Betriebssystem abhängen.
-- Der WebKit-Build ist oft *neuer* als der von Safari, den Deine Nutzer gerade verwenden.
+- Der WebKit-Build ist oft *neuer* als der Safari, den Deine Nutzer gerade verwenden.
 
-➡️ Für Rendering-Fragen ist `webkit` ganz gut geeignet. Für funktionelle nur unter Vorbehalt.
+➡️ Für Rendering-Fragen ist `webkit` ganz gut geeignet. Für funktionale Tests nur unter Vorbehalt.
 
 ### Und mobile Browser?
 
-Auch mobile Geräte sind eine Frage der Engine, nicht des Geräts. Die Browser Library kann sie **emulieren**:
+Auch mobile Browser sind eine Frage der Engine, nicht des Geräts. Die Browser Library kann sie **emulieren**:
 
 ```robot
 *** Test Cases ***
@@ -174,8 +174,8 @@ Lokal mit `headless=False` läuft **Chrome for Testing**, im Pipeline- oder Moni
 Das erklärt übrigens, warum `rfbrowser init` nicht nur drei, sondern eigentlich vier Browser-Pakete herunterlädt.
 
 Nur in seltenen Fällen verhält sich die Headless Shell anders als der "echte" Browser.  
-Wenn ein Test headless anders reagiert als mit Fenster, ist sie aber der erste Punkt, wo die Fehlersuche ansetzen sollte.  
-Mit `channel=chromium` kann man dann den vollen Browser im Headless-Modus erzwingen.
+Wenn ein Test headless anders reagiert als mit Fenster, ist sie aber der erste Punkt, an dem die Fehlersuche ansetzen sollte.  
+Mit `channel=chromium` kannst Du dann den vollen Browser im Headless-Modus erzwingen.
 
 ### Der installierte Browser per `channel`
 
@@ -203,7 +203,7 @@ Zwei Dinge sind dabei zu beachten:
 
 Wenn Du ausschließlich mit `channel` arbeitest, kannst Du Dir den Download der Playwright-Browser übrigens sparen: `rfbrowser init --skip-browsers`.
 
-## Frage 3: Welche Version ?
+## Frage 3: Welche Version?
 
 Die Browser-Version ist bei Playwright kein eigener Parameter.  
 Jede Playwright-Version legt exakt fest, welche Browser-Builds dazu gehören, und die Browser Library wiederum ist an eine Playwright-Version gekoppelt:
@@ -218,7 +218,7 @@ flowchart LR
 
 (Stand Dezember 2026.)
 
-Daraus folgt: **Die Browser-Version wird vorgegeben über die Version der Browser Library.**  
+Daraus folgt: **Die Browser-Version wird über die Version der Browser Library vorgegeben.**  
 Ein neuerer Chrome kommt also nicht durch ein Browser-Update, sondern durch ein Library-Update (und ein erneutes `rfbrowser init` bzw. `install`).
 
 ### Wo liegen die Browser?
@@ -238,10 +238,10 @@ Das gilt sowohl für `rfbrowser init` als auch für `rfbrowser install` aus dem 
 
 An dieser Stelle wird klar, warum der Playwright-Ansatz für Robotmk gut passt.
 
-Im **Monitoring** muss ein CRIT-Check eine klare Aussage haben: "*Die Anwendung hat ein Problem.*"
-Nicht: *Der Browser hat sich heute Nacht aktualisiert.*
+Im **Monitoring** muss ein CRIT-Check eine klare Aussage haben: "*Die Anwendung hat ein Problem.*"  
+Nicht: "*Der Browser hat sich heute Nacht aktualisiert.*"
 
-Genau das liefert die Frage 3. Bei Robotmk baut [RCC]({{< ref "/rcc-ultimate-tool/" >}}) das Environment aus der `conda.yaml`, und `rfbrowser init` legt die Browser in genau dieses Environment.  
+Genau das liefert die Versionskopplung aus Frage 3. Bei Robotmk baut [RCC]({{< ref "/rcc-ultimate-tool/" >}}) das Environment aus der `conda.yaml`, und `rfbrowser init` legt die Browser in genau dieses Environment.  
 **Die Version der Browser Library in der `conda.yaml` legt damit auch die Browser-Version fest**.
 
 Daraus ergeben sich drei praktische Regeln:
@@ -283,9 +283,9 @@ Auf Produktionssystemen wirst Du das deshalb eher einmalig über Dein Konfigurat
 
 Es gibt eine Situation, in der Du die Reproduzierbarkeit absichtlich aufgibst: wenn die eigentliche Frage lautet *"Funktioniert unsere Anwendung in dem Edge, den unsere Mitarbeitenden wirklich benutzen?"*
 
-Dann ist `channel=msedge` genau richtig – und ein roter Check nach einem Edge-Update ist kein Fehlalarm, sondern eine **Frühwarnung**: Das Ticket der Anwender wäre ohnehin gekommen.
+Dann ist `channel=msedge` genau richtig – und ein CRIT-Check nach einem Edge-Update ist kein Fehlalarm, sondern eine **Frühwarnung**: Das Ticket der Anwender wäre ohnehin gekommen.
 
-Wichtig ist nur, dass Du diese Entscheidung bewusst triffst und weißt, welche der beiden Fragen ein Check beantwortet.
+Wichtig ist nur, dass Du diese Entscheidung bewusst triffst und weißt, ob ein Check Deine Anwendung prüft oder den Browser Deiner Anwender.
 
 ## Fazit
 

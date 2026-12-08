@@ -49,10 +49,32 @@ The library's keywords (`Fill Text` or `Click`, for example) are written in Pyth
 Between the two worlds runs a NodeJS process that the library addresses via **gRPC**:
 
 ```mermaid
-flowchart LR
-    RF["Robot Framework"] --> BL["Browser Library<br/>(Python)"]
-    BL -- "gRPC" --> NODE["NodeJS + Playwright"]
-    NODE --> BROWSER["Browser"]
+sequenceDiagram
+    box Python
+        participant rfw as Robot Framework
+        participant py as Browser library
+    end
+    box NodeJS
+        participant node as Playwright
+    end
+    participant b as Browser
+    participant app as Application
+
+
+    note over rfw: Call keyword "Click"
+    activate rfw
+
+    rfw ->>+ py: 
+    py ->>+ node: gRPC
+    node ->>+ b: CDP (or similar)
+    b ->>+ app: HTTP
+    
+    app ->>- b: HTTP
+    b ->>- node: CDP (or similar)
+    node ->>- py: gRPC
+    py ->>- rfw: 
+    deactivate rfw
+
 ```
 
 That has consequences for the environment: to use the Browser Library, you need a NodeJS runtime and the packages that go with it.  

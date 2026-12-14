@@ -241,6 +241,41 @@ Dort dann eintragen:
 Environment="RMKCRYPTPW=rmksecret"
 ```
 
+Übrigens, falls Du noch mehrer Variablen angeben willst, das geht auf mehrere Arten: 
+
+Variante 1: 
+```
+[Service]
+Environment="RMKCRYPTPW=rmksecret"
+Environment="ANOTHER_VAR=another_value"
+```
+
+Variante 2: 
+```[Service]
+Environment="RMKCRYPTPW=rmksecret ANOTHER_VAR=another_value"
+```
+
+Auch ein Environment-File ist möglich, z.B. `/etc/robotmk/robotmk-scheduler-daemon.env`:
+
+```ini
+RMKCRYPTPW=rmksecret
+ANOTHER_VAR=another_value
+```
+
+und dann: 
+
+```
+[Service]
+EnvironmentFile=/etc/robotmk/robotmk-scheduler-daemon.env
+```
+
+> Achtung ⚠️
+> Auch wenn die Versuchung groß ist - die kommentierten Zeilen im override-File sind nur zur Veranschaulichung. Auskommentieren reicht nicht, denn ganz oben in Zeile 5 steht `Edits below this comment will be discarded` - ein gern gemachter Fehler! 😄
+
+Achte darauf, ob Du nach dem Speichern der Datei diese Meldung bekommst:  
+
+`Successfully installed new override file for robotmk-scheduler-daemon.service.` - oder so ähnlich. Nur dann hat es auch geklappt. 
+
 Anschließend Systemd reloaden und den Agenten neu starten:
 
 ```bash
@@ -248,16 +283,17 @@ sudo systemctl daemon-reload
 sudo systemctl restart robotmk-scheduler-daemon.service
 ```
 
-> Windows-User setzen hierfür eine System-Umgebungsvariable. 
-
-Nun ist die Umgebungsvariable `RMKCRYPTPW` also im Kontext des Robotmk-Schedulers verfügbar.  
-Die CryptoLibrary im Robot kann damit den privaten Schlüssel verwenden, um die verschlüsselten Werte in den Tests zu entschlüsseln.
-
 💡 **Pro-Tipp**: Wenn Du schnell überprüfen möchtest, ob die Umgebungsvariable für die Unit korrekt gesetzt ist, kannst Du folgenden Befehl ausführen:
 
 ```
 systemctl show robotmk-scheduler-daemon.service -p Environment
 ```
+
+> Windows-User setzen hierfür eine **System**-Umgebungsvariable. 
+
+Nun ist die Umgebungsvariable `RMKCRYPTPW` also im Kontext des Robotmk-Schedulers verfügbar.  
+Die CryptoLibrary im Robot kann damit den privaten Schlüssel verwenden, um die verschlüsselten Werte in den Tests zu entschlüsseln.
+
 
 ---
 

@@ -223,41 +223,76 @@ This prevents Robot Framework from logging the value that has already been decry
 
 ---
 
-### Storing the key password in the Systemd unit
+### Storing the private key password in the Systemd unit
 
-If you're wondering why we also have the private key in the repo, even though it should actually be secret - here's the answer:  
+If you’re now wondering why we’ve included the private key in the repository, even though it’s supposed to be kept secret – here’s the answer:  
 
-The private key is only usable with the *password* – and the password does not belong in the code, but as an environment variable in the Systemd unit of the Checkmk agent.  
-This is done using a so-called [Systemd Override](https://dev.to/redrum_yot/understanding-drop-in-overrides-in-systemd-when-parameters-accumulate-vs-override-3noi):
+The private key can only be used with the *password* – and the password does not belong in the code, but should be set as an environment variable in the Checkmk agent’s Systemd unit.  
+This can be done using a so-called [Systemd override](https://dev.to/redrum_yot/understanding-drop-in-overrides-in-systemd-when-parameters-accumulate-vs-override-3noi):
 
 ```bash
 > systemctl edit robotmk-scheduler-daemon.service
 ```
 
-Now add the following lines to the opened file:
+Then enter the following there:
 
 ```ini
 [Service]
 Environment="RMKCRYPTPW=rmksecret"
 ```
 
-Then reload Systemd and restart the agent:
+By the way, if you want to specify more variables, there are several ways to do this: 
+
+Option 1: 
+```
+[Service]
+Environment="RMKCRYPTPW=rmksecret"
+Environment="ANOTHER_VAR=another_value"
+```
+
+Option 2: 
+```[Service]
+Environment="RMKCRYPTPW=rmksecret ANOTHER_VAR=another_value"
+```
+
+You can also use an environment file, e.g. `/etc/robotmk/robotmk-scheduler-daemon.env`:
+
+```ini
+RMKCRYPTPW=rmksecret
+ANOTHER_VAR=another_value
+```
+
+and then: 
+
+```
+[Service]
+EnvironmentFile=/etc/robotmk/robotmk-scheduler-daemon.env
+```
+
+> Warning ⚠️
+> Even though it’s very tempting – the commented-out lines in the override file are for illustrative purposes only. Simply commenting them out isn’t enough, as right at the top on line 5 it says `Edits below this comment will be discarded` – a common mistake! 😄
+
+Make sure you see this message after saving the file:  
+
+`Successfully installed new override file for robotmk-scheduler-daemon.service.` – or something similar. Only then has it worked. 
+
+Next, reload Systemd and restart the agent:
 
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl restart robotmk-scheduler-daemon.service
 ```
 
-> Windows users should set a system environment variable for this. 
-
-Now the environment variable `RMKCRYPTPW` is available in the context of the Robotmk scheduler.  
-The CryptoLibrary in the Robot can use it to unlock the private key and decrypt the values in the tests.
-
 💡 **Pro tip**: If you want to quickly check whether the environment variable for the unit is set correctly, you can run the following command:
 
 ```
 systemctl show robotmk-scheduler-daemon.service -p Environment
 ```
+
+> Windows users should set a **System** environment variable for this. 
+
+The environment variable `RMKCRYPTPW` is now available within the Robotmk scheduler.  
+The CryptoLibrary in the Robot can then use the private key to decrypt the encrypted values in the tests.
 
 ---
 
